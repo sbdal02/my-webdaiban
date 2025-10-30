@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨平台待办事项管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        /* 左侧输入区域样式 */
+        .input-section {
+            flex: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            min-height: 200px;
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #addBtn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #addBtn:hover {
+            background: #5a6fd8;
+        }
+
+        .input-tips {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 右侧任务列表区域样式 */
+        .tasks-section {
+            flex: 1.5;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .tasks-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .task-list {
+            min-height: 300px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .delete-btn {
+            padding: 6px 12px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff3742;
+        }
+
+        .task-stats {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-section, .tasks-section {
+                padding: 20px;
+            }
+        }
+
+        /* 云同步区域 */
+        .sync-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .sync-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .sync-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sync-btn {
+            padding: 10px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .sync-btn:hover {
+            background: #218838;
+        }
+
+        .sync-btn.export {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .sync-btn.export:hover {
+            background: #e0a800;
+        }
+
+        .sync-btn.clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .sync-btn.clear:hover {
+            background: #c82333;
+        }
+
+        .sync-info {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>跨平台待办事项管理</h1>
+        
+        <div class="main-content">
+            <!-- 左侧输入区域 -->
+            <div class="input-section">
+                <h2>添加新任务</h2>
+                <div class="input-group">
+                    <input type="text" id="taskInput" placeholder="请输入任务内容..." maxlength="100">
+                    <button id="addBtn" onclick="addTask()">添加任务</button>
+                </div>
+                <div class="input-tips">
+                    <small>按回车键也可添加任务</small>
+                </div>
+            </div>
+            
+            <!-- 右侧任务列表区域 -->
+            <div class="tasks-section">
+                <h2>任务列表</h2>
+                <div id="taskList" class="task-list">
+                    <div class="empty-state">
+                        <i class="empty-icon">📋</i>
+                        <p>暂无任务，请添加新任务</p>
+                    </div>
+                </div>
+                <div class="task-stats">
+                    <span id="taskCount">总计：0 个任务</span>
+                    <span id="completedCount">已完成：0 个</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 云同步区域 -->
+        <div class="sync-section">
+            <h2>数据同步与管理</h2>
+            <div class="sync-buttons">
+                <button class="sync-btn" onclick="syncToCloud()">同步到云端</button>
+                <button class="sync-btn" onclick="loadFromCloud()">从云端加载</button>
+                <button class="sync-btn export" onclick="exportTasks()">导出数据</button>
+                <button class="sync-btn clear" onclick="clearAllTasks()">清空所有任务</button>
+            </div>
+            <div class="sync-info">
+                <p>云端同步功能需要后端支持，当前版本为演示版本。导出功能可将数据保存为JSON文件。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 任务数组，用于存储所有任务
+        let tasks = [];
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从本地存储加载任务
+            loadTasks();
+            
+            // 绑定回车键事件
+            const taskInput = document.getElementById('taskInput');
+            taskInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+            
+            // 聚焦输入框
+            taskInput.focus();
+        });
+
+        // 添加任务
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const taskText = taskInput.value.trim();
+            
+            if (taskText === '') {
+                alert('请输入任务内容！');
+                return;
+            }
+            
+            // 创建新任务对象
+            const newTask = {
+                id: Date.now(),
+                text: taskText,
+                completed: false,
+                createdAt: new Date().toLocaleString('zh-CN')
+            };
+            
+            // 添加到任务数组
+            tasks.unshift(newTask);
+            
+            // 清空输入框
+            taskInput.value = '';
+            
+            // 重新渲染任务列表
+            renderTasks();
+            
+            // 保存到本地存储
+            saveTasks();
+            
+            // 重新聚焦输入框
+            taskInput.focus();
+        }
+
+        // 删除任务
+        function deleteTask(taskId) {
+            if (confirm('确定要删除这个任务吗？')) {
+                tasks = tasks.filter(task => task.id !== taskId);
+                renderTasks();
+                saveTasks();
+            }
+        }
+
+        // 切换任务完成状态
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+                saveTasks();
+            }
+        }
+
+        // 渲染任务列表
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const taskCount = document.getElementById('taskCount');
+            const completedCount = document.getElementById('completedCount');
+            
+            // 更新统计信息
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+            
+            taskCount.textContent = `总计：${totalTasks} 个任务`;
+            completedCount.textContent = `已完成：${completedTasks} 个`;
+            
+            // 清空任务列表
+            taskList.innerHTML = '';
+            
+            // 显示空状态
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="empty-icon">📋</i>
+                        <p>暂无任务，请添加新任务</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 渲染每个任务
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} 
+                           onchange="toggleTask(${task.id})">
+                    <span class="task-text ${task.completed ? 'completed' : ''}">${task.text}</span>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">删除</button>
+                `;
+                taskList.appendChild(taskItem);
+            });
+        }
+
+        // 保存任务到本地存储
+        function saveTasks() {
+            localStorage.setItem('todoTasks', JSON.stringify(tasks));
+        }
+
+        // 从本地存储加载任务
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('todoTasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+                renderTasks();
+            }
+        }
+
+        // 清空所有任务
+        function clearAllTasks() {
+            if (confirm('确定要清空所有任务吗？此操作不可恢复！')) {
+                tasks = [];
+                renderTasks();
+                saveTasks();
+            }
+        }
+
+        // 导出任务数据
+        function exportTasks() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `tasks_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 同步到云端（模拟功能）
+        function syncToCloud() {
+            // 在实际应用中，这里会发送数据到服务器
+            alert('同步到云端功能需要后端支持，当前为演示版本。任务数据已保存到浏览器本地存储。');
+        }
+
+        // 从云端加载（模拟功能）
+        function loadFromCloud() {
+            // 在实际应用中，这里会从服务器获取数据
+            alert('从云端加载功能需要后端支持，当前为演示版本。正在使用浏览器本地存储的数据。');
+        }
+    </script>
+</body>
+</html>
